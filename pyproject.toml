@@ -3,7 +3,7 @@ name = "claudebar"
 version = "0.1.0"
 description = "Claude Code usage in the Windows system tray"
 requires-python = ">=3.10"
-dependencies = ["httpx>=0.27"]
+dependencies = ["httpx>=0.27", "pystray>=0.19", "Pillow>=10.0"]
 
 [project.optional-dependencies]
 dev = ["mypy>=1.10", "ruff>=0.4"]
@@ -27,3 +27,8 @@ strict = true
 python_version = "3.10"
 mypy_path = "src"
 packages = ["claudebar"]
+
+[[tool.mypy.overrides]]
+# pystray ships no py.typed marker; scope the exemption to that module only.
+module = ["pystray", "pystray.*"]
+ignore_missing_imports = true

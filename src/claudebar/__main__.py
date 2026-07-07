@@ -1,33 +1,16 @@
 from __future__ import annotations
 
+import argparse
 import logging
 import sys
 from datetime import datetime, timezone
 
 from claudebar.credentials import CredentialsError, load_credentials
-from claudebar.models import UsageWindow
+from claudebar.tray import TrayApp, format_reset
 from claudebar.usage_api import UsageApiError, fetch_usage
 
 
-def _format_reset(window: UsageWindow, now: datetime) -> str:
-    if window.resets_at is None:
-        return ""
-    delta = window.resets_at - now
-    total_minutes = int(delta.total_seconds() // 60)
-    if total_minutes < 0:
-        return "resets soon"
-    days, rest = divmod(total_minutes, 60 * 24)
-    hours, minutes = divmod(rest, 60)
-    if days > 0:
-        return f"resets in {days}d {hours}h"
-    if hours > 0:
-        return f"resets in {hours}h {minutes}m"
-    return f"resets in {minutes}m"
-
-
-def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-
+def _run_once() -> int:
     try:
         credentials = load_credentials()
     except CredentialsError as exc:
@@ -51,9 +34,27 @@ def main() -> int:
     print(f"Claude usage ({plan})")
     now = datetime.now(timezone.utc)
     for window in snapshot.windows:
-        reset = _format_reset(window, now)
+        reset = format_reset(window, now)
         suffix = f"  [{reset}]" if reset else ""
         print(f"  {window.label:<24} {window.used_percent:6.1f}%{suffix}")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="claudebar")
+    parser.add_argument(
+        "--once",
+        action="store_true",
+        help="print a usage snapshot to stdout instead of running the tray app",
+    )
+    args = parser.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+    if args.once:
+        return _run_once()
+
+    TrayApp().run()
     return 0
 
 
