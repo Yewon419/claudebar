@@ -6,6 +6,7 @@ Claude Code 사용량을 Windows 시스템 트레이에 표시하는 앱. Python
 ## 실행
 
 - 트레이: `.venv\Scripts\pythonw.exe -m claudebar` / CLI 스냅샷: `.venv\Scripts\python -m claudebar --once`
+- 자동 시작: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`의 `claudebar` 값으로 등록됨 (venv pythonw 절대경로. venv를 옮기면 이 값도 갱신 필요)
 - 게이트: ruff + mypy strict (pyproject 설정). pystray는 py.typed 없음 → mypy override 적용됨.
 
 ## 함정 (이 프로젝트에서 검증된 사실)
